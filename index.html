@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drogaria São Jorge | Farmácia em Valparaíso de Goiás</title>
+<meta name="description" content="Drogaria São Jorge — sua farmácia em Valparaíso de Goiás. Monte sua cesta e finalize o pedido direto pelo WhatsApp.">
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --red:#C41E24;
+    --red-dark:#8C1418;
+    --red-darker:#5E0D10;
+    --gold:#F4C430;
+    --gold-dark:#D9A521;
+    --cream:#FFF8EC;
+    --ink:#2B1210;
+    --ink-soft:#5A423F;
+    --white:#FFFFFF;
+    --line:#EDE0CE;
+    --shadow: 0 12px 30px rgba(94,13,16,.14);
+    --radius: 16px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Oswald',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.02em;
+    margin:0;
+  }
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px;}
+
+  /* Lance divider — signature motif */
+  .lance-divider{
+    display:flex;align-items:center;gap:14px;justify-content:center;
+    margin:0 0 28px;
+  }
+  .lance-divider svg{width:64px;height:14px;flex-shrink:0;}
+  .lance-divider span{
+    font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.22em;
+    color:var(--red-dark);font-weight:600;white-space:nowrap;
+  }
+
+  /* HEADER */
+  header{
+    background:var(--red);
+    position:sticky;top:0;z-index:50;
+    box-shadow:0 4px 18px rgba(0,0,0,.18);
+  }
+  .navrow{display:flex;align-items:center;justify-content:space-between;height:78px;}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;}
+  .brand img{height:52px;width:52px;object-fit:cover;border-radius:10px;border:2px solid var(--gold);}
+  .brand-text{line-height:1.05;}
+  .brand-text .b1{color:var(--gold);font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.15em;font-weight:600;}
+  .brand-text .b2{color:var(--white);font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;letter-spacing:.01em;}
+  nav.links{display:flex;gap:28px;}
+  nav.links a{
+    color:var(--white);text-decoration:none;font-weight:600;font-size:14.5px;
+    letter-spacing:.02em;opacity:.92;
+  }
+  nav.links a:hover{color:var(--gold);opacity:1;}
+  .cart-btn{
+    position:relative;background:var(--gold);color:var(--red-darker);
+    border:none;border-radius:999px;padding:10px 18px 10px 16px;
+    display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;
+    box-shadow:0 4px 10px rgba(0,0,0,.2);
+  }
+  .cart-btn:hover{background:#FFD65C;}
+  .cart-count{
+    background:var(--red-darker);color:var(--gold);
+    border-radius:999px;min-width:20px;height:20px;font-size:11.5px;
+    display:flex;align-items:center;justify-content:center;padding:0 5px;font-weight:700;
+  }
+  .burger{display:none;background:none;border:none;color:var(--white);font-size:26px;}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(160deg,var(--red) 0%,var(--red-dark) 62%,var(--red-darker) 100%);
+    color:var(--white);position:relative;overflow:hidden;
+    padding:64px 0 56px;
+  }
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;position:relative;z-index:2;}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;color:var(--gold);
+    font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.2em;font-weight:600;
+    background:rgba(0,0,0,.18);padding:6px 14px;border-radius:999px;margin-bottom:18px;
+  }
+  .hero h1{font-size:36px;line-height:1.18;color:var(--white);}
+  .hero h1 span{color:var(--gold);}
+  .hero p{font-size:16.5px;line-height:1.6;color:#FDE9E9;max-width:460px;margin:18px 0 28px;}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;
+    font-weight:700;font-size:14.5px;text-decoration:none;border:2px solid transparent;
+    transition:transform .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-gold{background:var(--gold);color:var(--red-darker);}
+  .btn-gold:hover{background:#FFD65C;}
+  .btn-outline{border-color:var(--white);color:var(--white);background:transparent;}
+  .btn-outline:hover{background:rgba(255,255,255,.12);}
+  .hero-art{position:relative;display:flex;justify-content:center;align-items:center;}
+  .hero-art .shield{
+    width:100%;max-width:340px;aspect-ratio:1/1;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,rgba(244,196,48,.35),rgba(0,0,0,0) 60%),rgba(0,0,0,.15);
+    display:flex;align-items:center;justify-content:center;border:3px solid rgba(244,196,48,.5);
+  }
+  .hero-art .shield{overflow:hidden;}
+  .hero-art img{width:76%;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35));border-radius:50%;}
+  .hero-bg-icon{position:absolute;opacity:.07;color:var(--gold);pointer-events:none;}
+
+  /* QUICK ORDER */
+  .quick-order{background:var(--white);padding:46px 0 52px;text-align:center;border-bottom:1px solid var(--line);}
+  .quick-order h2{font-size:23px;color:var(--red-dark);margin-bottom:24px;}
+  .qo-wrap{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+  .qo-btn{
+    display:flex;align-items:center;justify-content:center;gap:12px;padding:18px 22px;
+    border-radius:999px;font-family:'Oswald',sans-serif;font-weight:700;font-size:15.5px;
+    letter-spacing:.03em;text-decoration:none;color:var(--white);text-transform:uppercase;
+    box-shadow:0 10px 22px rgba(0,0,0,.16);border:none;cursor:pointer;transition:transform .15s ease;
+  }
+  .qo-btn:hover{transform:translateY(-2px);}
+  .qo-wa{background:#25D366;}
+  .qo-wa:hover{background:#1EBE5A;}
+  .qo-tel{background:var(--red);}
+  .qo-tel:hover{background:var(--red-dark);}
+
+  /* BENEFITS STRIP */
+  .benefits{background:var(--white);border-bottom:1px solid var(--line);}
+  .benefits .wrap{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:20px 24px;
+  }
+  .benefit{display:flex;gap:12px;align-items:center;padding:10px 16px;border-right:1px solid var(--line);}
+  .benefit:last-child{border-right:none;}
+  .benefit .ic{
+    width:40px;height:40px;border-radius:10px;background:var(--cream);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--red);
+  }
+  .benefit .tx{font-size:13.5px;line-height:1.3;font-weight:600;color:var(--ink-soft);}
+  .benefit .tx b{display:block;color:var(--ink);font-size:14px;}
+
+  /* SECTION HEAD */
+  .section{padding:64px 0;}
+  .section-head{text-align:center;margin-bottom:40px;}
+  .section-head .eyebrow{
+    color:var(--red);font-family:'Oswald',sans-serif;font-weight:600;font-size:13px;
+    letter-spacing:.2em;
+  }
+  .section-head h2{font-size:32px;margin-top:8px;color:var(--ink);}
+  .section-head p{color:var(--ink-soft);margin-top:10px;font-size:15px;max-width:520px;margin-left:auto;margin-right:auto;}
+
+  /* CATEGORY TABS */
+  .cat-tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:38px;}
+  .cat-tab{
+    border:2px solid var(--line);background:var(--white);color:var(--ink-soft);
+    padding:10px 18px;border-radius:999px;font-weight:600;font-size:13.5px;
+  }
+  .cat-tab.active,.cat-tab:hover{background:var(--red);border-color:var(--red);color:var(--white);}
+
+  /* PRODUCT GRID */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+  .card{
+    background:var(--white);border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;
+    border:1px solid var(--line);
+  }
+  .card-media{
+    aspect-ratio:1/1;background:linear-gradient(150deg,var(--cream),#FBEFD8);
+    display:flex;align-items:center;justify-content:center;font-size:44px;position:relative;
+  }
+  .card-media .tag{
+    position:absolute;top:10px;left:10px;background:var(--gold);color:var(--red-darker);
+    font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;letter-spacing:.03em;
+  }
+  .card-body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .card-body .cat{font-size:11px;color:var(--red);font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+  .card-body h3{font-size:15.5px;text-transform:none;letter-spacing:0;font-family:'Inter',sans-serif;font-weight:700;line-height:1.3;}
+  .card-body .desc{font-size:12.5px;color:var(--ink-soft);line-height:1.4;flex:1;}
+  .card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+  .price{font-family:'Oswald',sans-serif;font-size:19px;font-weight:600;color:var(--ink);}
+  .price small{font-size:11px;color:var(--ink-soft);font-weight:400;display:block;text-transform:none;}
+  .add-btn{
+    background:var(--red);color:var(--white);border:none;border-radius:10px;
+    width:38px;height:38px;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .add-btn:hover{background:var(--red-dark);}
+
+  .qty-stepper{
+    display:flex;align-items:center;gap:0;background:var(--cream);border-radius:10px;overflow:hidden;
+  }
+  .qty-stepper button{background:none;border:none;width:32px;height:36px;font-size:16px;font-weight:700;color:var(--red);}
+  .qty-stepper button:hover{background:var(--gold);}
+  .qty-stepper span{width:26px;text-align:center;font-weight:700;font-size:14px;}
+
+  /* ABOUT / LOCATION */
+  .about{background:var(--white);}
+  .about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+  .about-card{
+    background:var(--red);color:var(--white);border-radius:20px;padding:36px;
+    box-shadow:var(--shadow);
+  }
+  .about-card h3{font-size:22px;color:var(--gold);margin-bottom:18px;}
+  .info-row{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;}
+  .info-row .ic{color:var(--gold);flex-shrink:0;margin-top:2px;}
+  .info-row b{display:block;font-size:14px;}
+  .info-row span{font-size:13.5px;color:#FBE0E0;}
+  .about-copy .eyebrow{color:var(--red);font-family:'Oswald',sans-serif;font-weight:600;font-size:13px;letter-spacing:.2em;}
+  .about-copy h2{font-size:30px;margin:10px 0 16px;}
+  .about-copy p{color:var(--ink-soft);line-height:1.7;font-size:15px;margin-bottom:14px;}
+
+  /* CTA WHATSAPP BANNER */
+  .cta-band{
+    background:linear-gradient(120deg,var(--gold),var(--gold-dark));
+    padding:40px 0;
+  }
+  .cta-band .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+  .cta-band h3{color:var(--red-darker);font-size:24px;}
+  .cta-band p{color:var(--red-darker);font-weight:500;margin-top:6px;font-size:14.5px;}
+  .cta-band .btn-gold{background:var(--red);color:var(--white);}
+  .cta-band .btn-gold:hover{background:var(--red-dark);}
+
+  /* FOOTER */
+  footer{background:var(--red-darker);color:#F2D9D9;padding:52px 0 24px;}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;margin-bottom:36px;}
+  .foot-brand{display:flex;gap:12px;align-items:center;margin-bottom:14px;}
+  .foot-brand img{height:46px;width:46px;border-radius:9px;border:2px solid var(--gold);}
+  .foot-brand span{font-family:'Oswald',sans-serif;color:var(--white);font-weight:700;font-size:18px;}
+  footer p{font-size:13px;line-height:1.6;color:#DDB4B4;max-width:320px;}
+  footer h4{color:var(--gold);font-size:13px;letter-spacing:.1em;margin-bottom:14px;font-family:'Oswald',sans-serif;}
+  footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;}
+  footer ul a{color:#F2D9D9;text-decoration:none;font-size:13.5px;}
+  footer ul a:hover{color:var(--gold);}
+  .foot-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:20px;font-size:12px;color:#C98F8F;text-align:center;}
+  .social-row{display:flex;gap:10px;margin-top:14px;}
+  .social-row a{
+    width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);
+    display:flex;align-items:center;justify-content:center;color:var(--gold);text-decoration:none;
+  }
+  .social-row a:hover{background:var(--gold);color:var(--red-darker);}
+
+  /* CART DRAWER */
+  .overlay{
+    position:fixed;inset:0;background:rgba(43,18,16,.55);z-index:98;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .overlay.open{opacity:1;pointer-events:auto;}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:420px;max-width:92vw;
+    background:var(--cream);z-index:99;box-shadow:-10px 0 30px rgba(0,0,0,.25);
+    transform:translateX(100%);transition:transform .3s ease;
+    display:flex;flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{
+    background:var(--red);color:var(--white);padding:22px 24px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .drawer-head h3{font-size:19px;}
+  .drawer-head button{background:none;border:none;color:var(--white);font-size:24px;}
+  .drawer-body{flex:1;overflow-y:auto;padding:18px 24px;}
+  .drawer-empty{text-align:center;color:var(--ink-soft);padding:60px 20px;font-size:14px;}
+  .drawer-empty .ic{font-size:44px;margin-bottom:14px;}
+  .cart-item{
+    display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center;
+  }
+  .cart-item .thumb{
+    width:56px;height:56px;border-radius:10px;background:linear-gradient(150deg,#FBEFD8,var(--cream));
+    display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;
+  }
+  .cart-item .ci-info{flex:1;min-width:0;}
+  .cart-item .ci-info h4{font-size:13.5px;font-weight:700;margin-bottom:2px;text-transform:none;font-family:'Inter',sans-serif;}
+  .cart-item .ci-info .p{font-size:12.5px;color:var(--ink-soft);}
+  .cart-item .remove{background:none;border:none;color:#C4453F;font-size:12px;font-weight:700;text-decoration:underline;padding:0;margin-top:4px;}
+  .drawer-foot{padding:20px 24px 26px;border-top:1px solid var(--line);background:var(--white);}
+  .subtotal-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .subtotal-row span{font-size:14px;color:var(--ink-soft);font-weight:600;}
+  .subtotal-row b{font-family:'Oswald',sans-serif;font-size:24px;}
+  .whats-btn{
+    width:100%;background:#25D366;color:var(--white);border:none;border-radius:12px;
+    padding:15px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .whats-btn:hover{background:#1EBE5A;}
+  .drawer-note{font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.5;}
+
+  .float-cart{
+    position:fixed;bottom:22px;right:22px;z-index:60;background:var(--gold);color:var(--red-darker);
+    border:none;border-radius:999px;padding:16px 22px;font-weight:700;font-size:14px;
+    display:none;align-items:center;gap:10px;box-shadow:0 10px 24px rgba(0,0,0,.25);
+  }
+  .float-cart.show{display:flex;}
+  .float-cart .fc-count{
+    background:var(--red);color:var(--white);border-radius:999px;min-width:22px;height:22px;
+    display:flex;align-items:center;justify-content:center;font-size:12px;padding:0 5px;
+  }
+  .float-wa{
+    position:fixed;bottom:22px;left:22px;z-index:60;background:#25D366;color:var(--white);
+    width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 24px rgba(0,0,0,.28);text-decoration:none;font-size:30px;
+    animation:pulseWa 2.4s ease-in-out infinite;
+  }
+  .float-wa:hover{background:#1EBE5A;}
+  @keyframes pulseWa{
+    0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.28),0 0 0 0 rgba(37,211,102,.45);}
+    50%{box-shadow:0 10px 24px rgba(0,0,0,.28),0 0 0 10px rgba(37,211,102,0);}
+  }
+  @media (prefers-reduced-motion:reduce){.float-wa{animation:none;}}
+  @media (max-width:560px){
+    .float-wa{width:52px;height:52px;font-size:26px;bottom:16px;left:16px;}
+    .float-cart{bottom:16px;right:16px;padding:14px 18px;}
+  }
+
+  @media (max-width:960px){
+    .hero .wrap{grid-template-columns:1fr;text-align:center;}
+    .hero p{margin-left:auto;margin-right:auto;}
+    .hero-ctas{justify-content:center;}
+    .hero-art{order:-1;}
+    .benefits .wrap{grid-template-columns:repeat(2,1fr);}
+    .benefit{border-right:none;border-bottom:1px solid var(--line);}
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .about .wrap{grid-template-columns:1fr;}
+    .foot-grid{grid-template-columns:1fr 1fr;}
+    nav.links{display:none;}
+    .burger{display:block;}
+  }
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr 1fr;gap:14px;}
+    .hero h1{font-size:26px;}
+    .foot-grid{grid-template-columns:1fr;}
+    .cta-band .wrap{flex-direction:column;text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header>
+  <div class="wrap navrow">
+    <a href="#topo" class="brand">
+      <img src="logo.jpg" alt="Drogaria São Jorge">
+      <div class="brand-text">
+        <div class="b1">Drogaria</div>
+        <div class="b2">São Jorge</div>
+      </div>
+    </a>
+    <nav class="links">
+      <a href="#produtos">Produtos</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#localizacao">Localização</a>
+    </nav>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Cesta <span class="cart-count" id="cartCountTop">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="topo">
+  <div class="wrap">
+    <div>
+      <div class="hero-eyebrow">🛵 ENTREGA GRÁTIS 👇</div>
+      <h1>Desde 2006, a Drogaria São Jorge tem sido a <span>escolha confiável</span> dos clientes! ♥️🤝</h1>
+      <p>Monte sua cesta com os produtos que você precisa e finalize o pedido direto pelo WhatsApp — rápido, sem cadastro e sem complicação.</p>
+      <div class="hero-ctas">
+        <a href="#produtos" class="btn btn-gold">Ver produtos</a>
+        <a href="#localizacao" class="btn btn-outline">Onde estamos</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="shield"><img src="logo.jpg" alt="São Jorge - Drogaria São Jorge"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PEDIDO DIRETO ============ -->
+<section class="quick-order">
+  <div class="wrap">
+    <h2>Faça seu pedido abaixo ✅</h2>
+    <div class="qo-wrap">
+      <a href="#" id="waQuickBtn" class="qo-btn qo-wa" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.53 3.68 1.44 5.2L2 22l4.93-1.4C8.4 21.5 10.15 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.6 14.2c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.3-1.65-.6-2.9-1.26-4.8-4.2-4.94-4.4-.14-.2-1.18-1.57-1.18-3s.72-2.1.98-2.4c.24-.28.53-.34.7-.34.18 0 .35 0 .5.01.16.01.38-.06.6.46.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.1.18-.15.3-.3.46-.15.16-.3.36-.44.48-.15.14-.3.3-.13.6.17.3.75 1.24 1.62 2.02 1.12 1 2.06 1.3 2.36 1.45.3.14.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.24.66-.14.27.1 1.7.8 2 .94.28.15.47.22.53.34.07.13.07.72-.17 1.4z"/></svg>
+        Pedir pelo WhatsApp
+      </a>
+      <a href="#" id="telQuickBtn" class="qo-btn qo-tel">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.1 21 3 13.9 3 5c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+        Pedir pelo telefone
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENEFITS ============ -->
+<section class="benefits">
+  <div class="wrap">
+    <div class="benefit">
+      <div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.53 3.68 1.44 5.2L2 22l4.93-1.4C8.4 21.5 10.15 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.6 14.2c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.3-1.65-.6-2.9-1.26-4.8-4.2-4.94-4.4-.14-.2-1.18-1.57-1.18-3s.72-2.1.98-2.4c.24-.28.53-.34.7-.34.18 0 .35 0 .5.01.16.01.38-.06.6.46.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.1.18-.15.3-.3.46-.15.16-.3.36-.44.48-.15.14-.3.3-.13.6.17.3.75 1.24 1.62 2.02 1.12 1 2.06 1.3 2.36 1.45.3.14.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.24.66-.14.27.1 1.7.8 2 .94.28.15.47.22.53.34.07.13.07.72-.17 1.4z"/></svg></div>
+      <div class="tx"><b>Pedido pelo WhatsApp</b>Sem app, sem login</div>
+    </div>
+    <div class="benefit">
+      <div class="ic">🏍️</div>
+      <div class="tx"><b>Entrega rápida</b>Direto no seu endereço</div>
+    </div>
+    <div class="benefit">
+      <div class="ic">🏪</div>
+      <div class="tx"><b>Retirada na loja</b>Combine o horário com a gente</div>
+    </div>
+    <div class="benefit">
+      <div class="ic">💳</div>
+      <div class="tx"><b>Pix, cartão ou dinheiro</b>Pagamento na entrega/retirada</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUTOS ============ -->
+<section class="section" id="produtos">
+  <div class="wrap">
+    <div class="lance-divider">
+      <svg viewBox="0 0 64 14"><line x1="0" y1="7" x2="64" y2="7" stroke="#D9A521" stroke-width="2"/><polygon points="64,0 64,14 76,7" fill="#D9A521"/></svg>
+      <span>Catálogo</span>
+      <svg viewBox="0 0 64 14"><line x1="0" y1="7" x2="64" y2="7" stroke="#D9A521" stroke-width="2"/></svg>
+    </div>
+    <div class="section-head">
+      <div class="eyebrow">Monte sua cesta</div>
+      <h2>Produtos da Drogaria São Jorge</h2>
+      <p>Escolha os itens, ajuste as quantidades e finalize o pedido em poucos cliques direto no WhatsApp.</p>
+    </div>
+
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- ============ CTA WHATSAPP ============ -->
+<section class="cta-band">
+  <div class="wrap">
+    <div>
+      <h3>Não achou o que precisa?</h3>
+      <p>Fale com a gente pelo WhatsApp e confirmamos a disponibilidade na hora.</p>
+    </div>
+    <a href="#" id="waDirectBtn" class="btn btn-gold" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.53 3.68 1.44 5.2L2 22l4.93-1.4C8.4 21.5 10.15 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.6 14.2c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.3-1.65-.6-2.9-1.26-4.8-4.2-4.94-4.4-.14-.2-1.18-1.57-1.18-3s.72-2.1.98-2.4c.24-.28.53-.34.7-.34.18 0 .35 0 .5.01.16.01.38-.06.6.46.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.1.18-.15.3-.3.46-.15.16-.3.36-.44.48-.15.14-.3.3-.13.6.17.3.75 1.24 1.62 2.02 1.12 1 2.06 1.3 2.36 1.45.3.14.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.24.66-.14.27.1 1.7.8 2 .94.28.15.47.22.53.34.07.13.07.72-.17 1.4z"/></svg> Falar no WhatsApp</a>
+  </div>
+</section>
+
+<!-- ============ SOBRE / LOCALIZAÇÃO ============ -->
+<section class="section about" id="sobre">
+  <div class="wrap">
+    <div class="about-copy">
+      <div class="eyebrow">Nossa história</div>
+      <h2 id="localizacao">Sobre a Drogaria São Jorge</h2>
+      <p>A Drogaria São Jorge nasceu para ser a farmácia de confiança do Valparaíso de Goiás: atendimento próximo, produtos de qualidade e o mesmo cuidado que o próprio São Jorge é conhecido por representar — proteção e coragem para cuidar de quem você ama.</p>
+      <p>Encontre medicamentos, itens de higiene, cuidados infantis, vitaminas e muito mais — tudo a um pedido de distância no WhatsApp.</p>
+    </div>
+    <div class="about-card">
+      <h3>Informações da loja</h3>
+      <div class="info-row">
+        <div class="ic">📍</div>
+        <div><b>Endereço</b><span>Valparaíso de Goiás - GO <br><em>(complete com o endereço exato da loja)</em></span></div>
+      </div>
+      <div class="info-row">
+        <div class="ic">🕒</div>
+        <div><b>Horário de funcionamento</b><span>Segunda a sábado, 07h às 22h</span></div>
+      </div>
+      <div class="info-row">
+        <div class="ic">📞</div>
+        <div><b>WhatsApp</b><span id="phoneDisplay">(61) 9XXXX-XXXX</span></div>
+      </div>
+      <div class="info-row">
+        <div class="ic">📷</div>
+        <div><b>Instagram</b><span><a href="https://www.instagram.com/drogariasaojorgeipanema/" target="_blank" rel="noopener" style="color:#FBE0E0;text-decoration:underline;">@drogariasaojorgeipanema</a></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <img src="logo.jpg" alt="Drogaria São Jorge">
+          <span>Drogaria São Jorge</span>
+        </div>
+        <p>Farmácia de bairro em Valparaíso de Goiás. Pedidos rápidos, atendimento humano e a proteção que sua família merece.</p>
+        <div class="social-row">
+          <a href="https://www.instagram.com/drogariasaojorgeipanema/" target="_blank" rel="noopener">IG</a>
+          <a href="#" id="waFooterBtn" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.53 3.68 1.44 5.2L2 22l4.93-1.4C8.4 21.5 10.15 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.6 14.2c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.3-1.65-.6-2.9-1.26-4.8-4.2-4.94-4.4-.14-.2-1.18-1.57-1.18-3s.72-2.1.98-2.4c.24-.28.53-.34.7-.34.18 0 .35 0 .5.01.16.01.38-.06.6.46.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.1.18-.15.3-.3.46-.15.16-.3.36-.44.48-.15.14-.3.3-.13.6.17.3.75 1.24 1.62 2.02 1.12 1 2.06 1.3 2.36 1.45.3.14.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.24.66-.14.27.1 1.7.8 2 .94.28.15.47.22.53.34.07.13.07.72-.17 1.4z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>NAVEGAÇÃO</h4>
+        <ul>
+          <li><a href="#produtos">Produtos</a></li>
+          <li><a href="#sobre">Sobre nós</a></li>
+          <li><a href="#localizacao">Localização</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>CATEGORIAS</h4>
+        <ul id="footCats"></ul>
+      </div>
+      <div>
+        <h4>ATENDIMENTO</h4>
+        <ul>
+          <li>Segunda a sábado</li>
+          <li>07h às 22h</li>
+          <li>Pedidos via WhatsApp</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      As informações deste site são meramente ilustrativas e não substituem orientação médica ou farmacêutica. Consulte sempre um profissional de saúde. Imagens e preços sujeitos a alteração. © Drogaria São Jorge.
+    </div>
+  </div>
+</footer>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Sua cesta</h3>
+    <button onclick="closeCart()">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <div class="subtotal-row">
+      <span>Subtotal</span>
+      <b id="subtotalValue">R$ 0,00</b>
+    </div>
+    <button class="whats-btn" onclick="checkoutWhatsApp()"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.53 3.68 1.44 5.2L2 22l4.93-1.4C8.4 21.5 10.15 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.6 14.2c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.3-1.65-.6-2.9-1.26-4.8-4.2-4.94-4.4-.14-.2-1.18-1.57-1.18-3s.72-2.1.98-2.4c.24-.28.53-.34.7-.34.18 0 .35 0 .5.01.16.01.38-.06.6.46.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.1.18-.15.3-.3.46-.15.16-.3.36-.44.48-.15.14-.3.3-.13.6.17.3.75 1.24 1.62 2.02 1.12 1 2.06 1.3 2.36 1.45.3.14.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.24.66-.14.27.1 1.7.8 2 .94.28.15.47.22.53.34.07.13.07.72-.17 1.4z"/></svg> Finalizar pedido no WhatsApp</button>
+    <p class="drawer-note">O pagamento e a entrega/retirada são combinados diretamente com a loja pelo WhatsApp.</p>
+  </div>
+</aside>
+
+<button class="float-cart" id="floatCart" onclick="openCart()">
+  🛒 Ver cesta <span class="fc-count" id="floatCount">0</span>
+</button>
+<a href="#" id="floatWaBtn" class="float-wa" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 24 24" width="30" height="30" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.9.53 3.68 1.44 5.2L2 22l4.93-1.4C8.4 21.5 10.15 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.6 14.2c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.3-1.65-.6-2.9-1.26-4.8-4.2-4.94-4.4-.14-.2-1.18-1.57-1.18-3s.72-2.1.98-2.4c.24-.28.53-.34.7-.34.18 0 .35 0 .5.01.16.01.38-.06.6.46.24.56.8 1.94.87 2.08.07.14.12.3.02.48-.1.18-.15.3-.3.46-.15.16-.3.36-.44.48-.15.14-.3.3-.13.6.17.3.75 1.24 1.62 2.02 1.12 1 2.06 1.3 2.36 1.45.3.14.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.24.66-.14.27.1 1.7.8 2 .94.28.15.47.22.53.34.07.13.07.72-.17 1.4z"/></svg>
+</a>
+
+<script>
+/* ======= CONFIGURAÇÕES DA LOJA — edite aqui ======= */
+const CONFIG = {
+  whatsappNumber: "5561993189016",
+  storeName: "Drogaria São Jorge",
+  // Cole aqui a URL e a chave "anon public" do seu projeto Supabase
+  // (Project Settings > API). Veja o arquivo schema.sql para criar a tabela.
+  supabaseUrl: "COLE_SUA_SUPABASE_URL_AQUI",
+  supabaseAnonKey: "COLE_SUA_SUPABASE_ANON_KEY_AQUI"
+};
+
+function isSupabaseConfigured(){
+  return CONFIG.supabaseUrl && CONFIG.supabaseAnonKey
+    && !CONFIG.supabaseUrl.includes("COLE_SUA")
+    && !CONFIG.supabaseAnonKey.includes("COLE_SUA");
+}
+
+let supabaseClient = null;
+if (isSupabaseConfigured() && window.supabase) {
+  supabaseClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+}
+
+/* ======= PRODUTOS DE EXEMPLO (usados enquanto o Supabase não está configurado) ======= */
+let PRODUCTS = [
+  // Dor e Febre
+  { id:1, cat:"Dor e Febre", name:"Paracetamol 750mg (20 comp.)", desc:"Analgésico e antitérmico", price:12.90, icon:"💊", tag:"Mais vendido" },
+  { id:2, cat:"Dor e Febre", name:"Dipirona Sódica 500mg (10 comp.)", desc:"Alívio de dor e febre", price:9.50, icon:"💊" },
+  { id:3, cat:"Dor e Febre", name:"Ibuprofeno 400mg (20 comp.)", desc:"Anti-inflamatório e analgésico", price:15.90, icon:"💊" },
+  { id:4, cat:"Dor e Febre", name:"Gel Analgésico Muscular 100g", desc:"Alívio de dores musculares", price:22.90, icon:"🧴" },
+
+  // Gripe e Resfriado
+  { id:5, cat:"Gripe e Resfriado", name:"Xarope Expectorante 120ml", desc:"Alívio da tosse com catarro", price:18.50, icon:"🍶" },
+  { id:6, cat:"Gripe e Resfriado", name:"Descongestionante Nasal Spray", desc:"Alívio rápido do nariz entupido", price:16.90, icon:"💧" },
+  { id:7, cat:"Gripe e Resfriado", name:"Composto Gripe e Dor (12 comp.)", desc:"Combate os sintomas da gripe", price:14.90, icon:"💊", tag:"Mais vendido" },
+  { id:8, cat:"Gripe e Resfriado", name:"Pastilhas para Garganta", desc:"Alívio da dor de garganta", price:8.90, icon:"🍬" },
+
+  // Vitaminas e Suplementos
+  { id:9, cat:"Vitaminas e Suplementos", name:"Vitamina C 1g (10 comp. efervescentes)", desc:"Reforço para a imunidade", price:19.90, icon:"🍊" },
+  { id:10, cat:"Vitaminas e Suplementos", name:"Multivitamínico Adulto (30 cáps.)", desc:"Complexo vitamínico completo", price:34.90, icon:"🧪", tag:"Novo" },
+  { id:11, cat:"Vitaminas e Suplementos", name:"Ômega 3 1000mg (60 cáps.)", desc:"Saúde cardiovascular", price:39.90, icon:"🐟" },
+  { id:12, cat:"Vitaminas e Suplementos", name:"Vitamina D3 2000UI (60 cáps.)", desc:"Saúde óssea e imunidade", price:27.90, icon:"☀️" },
+
+  // Higiene e Cuidados Pessoais
+  { id:13, cat:"Higiene e Cuidados Pessoais", name:"Sabonete Líquido Antisséptico 250ml", desc:"Limpeza e proteção da pele", price:13.90, icon:"🧼" },
+  { id:14, cat:"Higiene e Cuidados Pessoais", name:"Álcool em Gel 70% 500ml", desc:"Higienização das mãos", price:11.90, icon:"🧴" },
+  { id:15, cat:"Higiene e Cuidados Pessoais", name:"Escova de Dentes Macia", desc:"Limpeza bucal diária", price:7.50, icon:"🪥" },
+  { id:16, cat:"Higiene e Cuidados Pessoais", name:"Fio Dental 50m", desc:"Limpeza interdental", price:6.90, icon:"🦷" },
+
+  // Infantil e Bebê
+  { id:17, cat:"Infantil e Bebê", name:"Fralda Infantil Pacote M", desc:"Conforto e proteção para o bebê", price:32.90, icon:"👶" },
+  { id:18, cat:"Infantil e Bebê", name:"Lenço Umedecido (96 un.)", desc:"Limpeza suave para a pele do bebê", price:14.90, icon:"🧻" },
+  { id:19, cat:"Infantil e Bebê", name:"Pomada para Assaduras 45g", desc:"Proteção contra assaduras", price:17.90, icon:"🧴" },
+  { id:20, cat:"Infantil e Bebê", name:"Soro Fisiológico 100ml", desc:"Higiene nasal e ocular", price:6.50, icon:"💧" },
+
+  // Beleza e Dermocosméticos
+  { id:21, cat:"Beleza e Dermocosméticos", name:"Protetor Solar FPS 50 120ml", desc:"Proteção diária contra o sol", price:44.90, icon:"🧴", tag:"Mais vendido" },
+  { id:22, cat:"Beleza e Dermocosméticos", name:"Hidratante Corporal 400ml", desc:"Hidratação para todos os tipos de pele", price:24.90, icon:"🧴" },
+  { id:23, cat:"Beleza e Dermocosméticos", name:"Shampoo Anticaspa 350ml", desc:"Cuidado para o couro cabeludo", price:21.90, icon:"🧴" },
+  { id:24, cat:"Beleza e Dermocosméticos", name:"Sabonete Facial Adstringente", desc:"Controle de oleosidade", price:19.50, icon:"🧼" },
+
+  // Primeiros Socorros
+  { id:25, cat:"Primeiros Socorros", name:"Curativos Adesivos (caixa)", desc:"Proteção para pequenos ferimentos", price:9.90, icon:"🩹" },
+  { id:26, cat:"Primeiros Socorros", name:"Álcool 70% 1L", desc:"Antissepsia de ferimentos", price:10.90, icon:"🧴" },
+  { id:27, cat:"Primeiros Socorros", name:"Gaze Estéril (pacote)", desc:"Cobertura para curativos", price:8.50, icon:"🩹" },
+  { id:28, cat:"Primeiros Socorros", name:"Termômetro Digital", desc:"Medição precisa da temperatura", price:29.90, icon:"🌡️" },
+];
+
+let CATEGORIES = [...new Set(PRODUCTS.map(p=>p.cat))];
+let activeCat = "Todos";
+let cart = JSON.parse(localStorage.getItem('sj_cart') || '{}');
+
+function saveCart(){ localStorage.setItem('sj_cart', JSON.stringify(cart)); }
+function money(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+/* ---- carrega produtos do Supabase (se configurado), com fallback para a lista local ---- */
+async function loadProductsFromSupabase(){
+  if(!supabaseClient) return;
+  try{
+    const { data, error } = await supabaseClient
+      .from('products')
+      .select('*')
+      .eq('active', true)
+      .order('category', { ascending:true });
+    if(error){ console.warn('Supabase: não foi possível carregar produtos, usando lista local.', error.message); return; }
+    if(data && data.length){
+      PRODUCTS = data.map(row => ({
+        id: row.id,
+        cat: row.category,
+        name: row.name,
+        desc: row.description || '',
+        price: Number(row.price),
+        icon: row.icon || '💊',
+        tag: row.tag || null
+      }));
+      CATEGORIES = [...new Set(PRODUCTS.map(p=>p.cat))];
+      if(activeCat !== "Todos" && !CATEGORIES.includes(activeCat)) activeCat = "Todos";
+      renderTabs();
+      renderGrid();
+      renderCart();
+    }
+  }catch(err){
+    console.warn('Supabase: erro ao buscar produtos, usando lista local.', err);
+  }
+}
+
+/* ---- render category tabs ---- */
+function renderTabs(){
+  const el = document.getElementById('catTabs');
+  const footCats = document.getElementById('footCats');
+  const all = ["Todos", ...CATEGORIES];
+  el.innerHTML = all.map(c => `<button class="cat-tab ${c===activeCat?'active':''}" onclick="setCat('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
+  footCats.innerHTML = CATEGORIES.map(c=>`<li><a href="#produtos" onclick="setCat('${c.replace(/'/g,"\\'")}')">${c}</a></li>`).join('');
+}
+function setCat(c){ activeCat = c; renderTabs(); renderGrid(); document.getElementById('produtos').scrollIntoView({behavior:'smooth'}); }
+
+/* ---- render product grid ---- */
+function renderGrid(){
+  const grid = document.getElementById('productGrid');
+  const list = activeCat==="Todos" ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeCat);
+  grid.innerHTML = list.map(p=>{
+    const qty = cart[p.id]?.qty || 0;
+    return `
+    <div class="card">
+      <div class="card-media">
+        ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}
+        ${p.icon}
+      </div>
+      <div class="card-body">
+        <span class="cat">${p.cat}</span>
+        <h3>${p.name}</h3>
+        <p class="desc">${p.desc}</p>
+        <div class="card-footer">
+          <div class="price">${money(p.price)}</div>
+          ${qty>0
+            ? `<div class="qty-stepper">
+                 <button onclick="changeQty('${p.id}',-1)">−</button>
+                 <span>${qty}</span>
+                 <button onclick="changeQty('${p.id}',1)">+</button>
+               </div>`
+            : `<button class="add-btn" onclick="changeQty('${p.id}',1)">+</button>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function changeQty(id, delta){
+  const product = PRODUCTS.find(p=>String(p.id)===String(id));
+  const current = cart[id]?.qty || 0;
+  const next = current + delta;
+  if(next <= 0){ delete cart[id]; }
+  else { cart[id] = { qty: next, name: product.name, price: product.price, icon: product.icon }; }
+  saveCart();
+  renderGrid();
+  renderCart();
+}
+
+/* ---- cart drawer ---- */
+function cartTotals(){
+  const items = Object.values(cart);
+  const count = items.reduce((s,i)=>s+i.qty,0);
+  const total = items.reduce((s,i)=>s+i.qty*i.price,0);
+  return {count,total};
+}
+
+function renderCart(){
+  const {count,total} = cartTotals();
+  document.getElementById('cartCountTop').textContent = count;
+  document.getElementById('floatCount').textContent = count;
+  document.getElementById('subtotalValue').textContent = money(total);
+  document.getElementById('floatCart').classList.toggle('show', count>0);
+
+  const body = document.getElementById('drawerBody');
+  const entries = Object.entries(cart);
+  if(entries.length===0){
+    body.innerHTML = `<div class="drawer-empty"><div class="ic">🛒</div>Sua cesta está vazia.<br>Adicione produtos para começar.</div>`;
+    return;
+  }
+  body.innerHTML = entries.map(([id,item])=>`
+    <div class="cart-item">
+      <div class="thumb">${item.icon}</div>
+      <div class="ci-info">
+        <h4>${item.name}</h4>
+        <div class="p">${item.qty} × ${money(item.price)} = <b>${money(item.qty*item.price)}</b></div>
+        <button class="remove" onclick="changeQty('${id}', -${item.qty})">Remover</button>
+      </div>
+      <div class="qty-stepper">
+        <button onclick="changeQty('${id}',-1)">−</button>
+        <span>${item.qty}</span>
+        <button onclick="changeQty('${id}',1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openCart(){ document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+function closeCart(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+function checkoutWhatsApp(){
+  const entries = Object.values(cart);
+  if(entries.length===0){ alert('Sua cesta está vazia. Adicione produtos antes de finalizar.'); return; }
+  const {total} = cartTotals();
+  let msg = `Olá, ${CONFIG.storeName}! 👋 Quero fazer o seguinte pedido:\n\n`;
+  entries.forEach(item=>{
+    msg += `• ${item.qty}x ${item.name} — ${money(item.qty*item.price)}\n`;
+  });
+  msg += `\n*Total: ${money(total)}*\n\nAguardo confirmação de disponibilidade e forma de entrega/retirada. Obrigado!`;
+  const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+function setupDirectWhatsApp(){
+  const msg = encodeURIComponent(`Olá, ${CONFIG.storeName}! Gostaria de tirar uma dúvida sobre um produto.`);
+  const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${msg}`;
+  document.getElementById('waDirectBtn').href = url;
+  document.getElementById('waFooterBtn').href = url;
+  document.getElementById('floatWaBtn').href = url;
+  document.getElementById('waQuickBtn').href = url;
+  const phone = CONFIG.whatsappNumber.replace(/^55/, '');
+  const formattedPhone = `(${phone.slice(0,2)}) ${phone.slice(2,7)}-${phone.slice(7)}`;
+  document.getElementById('phoneDisplay').textContent = formattedPhone;
+  document.getElementById('telQuickBtn').href = `tel:+${CONFIG.whatsappNumber}`;
+}
+
+/* ---- init ---- */
+renderTabs();
+renderGrid();
+renderCart();
+setupDirectWhatsApp();
+loadProductsFromSupabase(); // atualiza a vitrine assim que os dados do Supabase chegarem
+</script>
+</body>
+</html>
